@@ -3,6 +3,7 @@ using HealthCare_Project.Data;
 using HealthCare_Project.Dtos.Appointment;
 using HealthCare_Project.Dtos.Patient;
 using HealthCare_Project.Entites;
+using HealthCare_Project.Repositories;
 using HealthCare_Project.Results;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -17,12 +18,14 @@ namespace HealthCare_Project.Controllers
         private readonly ApplicationDbContext _context;
         private readonly IMapper _mapper;
         private readonly ILogger<PatientsController> _logger;
+        private readonly IPatientRepository _repository;
 
-        public PatientsController(ApplicationDbContext context, IMapper mapper, ILogger<PatientsController> logger)
+        public PatientsController(IPatientRepository repository, ApplicationDbContext context, IMapper mapper, ILogger<PatientsController> logger)
         {
             _context = context;
             _mapper = mapper;
             _logger = logger;
+            _repository = repository;
         }
 
         [HttpGet]
@@ -62,59 +65,86 @@ namespace HealthCare_Project.Controllers
         }
 
         #region Pagination and Search
-        [HttpGet("paged")]
-        public async Task<ActionResult<IEnumerable<PatientReadDto>>> GetAll(int pageNumber, int pageSize, string? searchTerm)
-        {
-            var totalCount = 0;
-            List<Patient> patients = new List<Patient>();
-            if (searchTerm is not null)
-            {
-                 patients = await _context.Patients
-                    //.Select(p => new PatientReadDto
-                    //{
-                    //    Id = p.Id,
-                    //    Name = p.Name,
-                    //    DateOfBirth = p.DateOfBirth
-                    //})
-                    .Where(p => p.Name.Contains(searchTerm))
-                    .Skip((pageNumber - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToListAsync();
+        //[HttpGet("paged")]
+        //public async Task<ActionResult<IEnumerable<PatientReadDto>>> GetAll(int pageNumber, int pageSize, string? searchTerm)
+        //{
+        //    var totalCount = 0;
+        //    List<Patient> patients = new List<Patient>();
+        //    if (searchTerm is not null)
+        //    {
+        //         patients = await _context.Patients
+        //            //.Select(p => new PatientReadDto
+        //            //{
+        //            //    Id = p.Id,
+        //            //    Name = p.Name,
+        //            //    DateOfBirth = p.DateOfBirth
+        //            //})
+        //            .Where(p => p.Name.Contains(searchTerm))
+        //            .Skip((pageNumber - 1) * pageSize)
+        //            .Take(pageSize)
+        //            .ToListAsync();
 
-                totalCount = await _context.Patients
-                    .CountAsync(p => p.Name.Contains(searchTerm));
-            }
+        //        totalCount = await _context.Patients
+        //            .CountAsync(p => p.Name.Contains(searchTerm));
+        //    }
 
-            else
-            {
-                 patients = await _context.Patients
-                                             .Skip((pageNumber - 1) * pageSize)
-                                             .Take(pageSize)
-                                             .ToListAsync();
+        //    else
+        //    {
+        //         patients = await _context.Patients
+        //                                     .Skip((pageNumber - 1) * pageSize)
+        //                                     .Take(pageSize)
+        //                                     .ToListAsync();
 
-                totalCount = await _context.Patients
-                                           .CountAsync();
-            }
+        //        totalCount = await _context.Patients
+        //                                   .CountAsync();
+        //    }
 
-            _logger.LogInformation("Get All Patients Endpoints", patients);
+        //    _logger.LogInformation("Get All Patients Endpoints", patients);
 
-            var patientsResponse = _mapper.Map<List<PatientReadDto>>(patients);
-            var paginatedList = new PaginatedList<PatientReadDto>
-            {
-                PageSize = pageSize,
-                PageNumber = pageNumber,
-                TotalRecords = totalCount,
-                TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
-                Data = patientsResponse
-            };
+        //    var patientsResponse = _mapper.Map<List<PatientReadDto>>(patients);
+        //    var paginatedList = new PaginatedList<PatientReadDto>
+        //    {
+        //        PageSize = pageSize,
+        //        PageNumber = pageNumber,
+        //        TotalRecords = totalCount,
+        //        TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+        //        Data = patientsResponse
+        //    };
 
-            var result = GenericResult<PaginatedList<PatientReadDto>>.Success(paginatedList);
-            return Ok(result);
+        //    var result = GenericResult<PaginatedList<PatientReadDto>>.Success(paginatedList);
+        //    return Ok(result);
 
-        }
+        //}
         #endregion
 
+        #region Patient Repository
+        [HttpGet("{Repository}")]
+        public async Task<IActionResult> GetAll(int pageNumber, int pageSize, string? searchTerm)
+        {
+            var patientPaginatedList = await _repository.GetAllAsync(pageNumber, pageSize, searchTerm);
 
+            var response = MapFromEntitiesToDtos(patientPaginatedList);
+
+            var result = GenericResult<PaginatedList<PatientReadDto>>.Success(response);
+
+            return Ok(result);
+        }
+
+        private PaginatedList<PatientReadDto> MapFromEntitiesToDtos(PaginatedList<Patient>? list)
+        {
+            var patientsResponse = _mapper.Map<IEnumerable<Patient>?, IEnumerable<PatientReadDto>>(list.Data);
+
+            return new PaginatedList<PatientReadDto>
+            {
+                Data = patientsResponse,
+                PageNumber = list.PageNumber,
+                PageSize = list.PageSize,
+                TotalPages = list.TotalPages,
+                TotalRecords = list.TotalRecords
+            };
+        }
+
+        #endregion
 
         [HttpPost]
         public async Task<ActionResult<PatientReadDto>> Create(
