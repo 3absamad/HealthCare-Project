@@ -1,4 +1,5 @@
 ﻿using HealthCare_Project.Data;
+using HealthCare_Project.Data.Interceptors;
 using HealthCare_Project.Helper;
 using HealthCare_Project.Repositories;
 using HealthCare_Project.Services;
@@ -16,7 +17,8 @@ namespace HealthCare_Project.Extensions
             services.AddSwaggerGen();
 
             services.AddDbContext<ApplicationDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("DefaultSqlConnection")));
+            options.UseSqlServer(configuration.GetConnectionString("DefaultSqlConnection"))
+                   .AddInterceptors(new SoftDeleteInterceptor()));
 
             //Add AutoMapper
             services.AddAutoMapper(cfg =>

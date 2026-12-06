@@ -2,7 +2,7 @@
 
 namespace HealthCare_Project.Entites
 {
-    public class Appointment
+    public class Appointment 
     {
         public int PatientId { get; set; }
 

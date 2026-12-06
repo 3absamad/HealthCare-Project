@@ -31,41 +31,41 @@ namespace HealthCare_Project.Controllers
             _service = service;
         }
 
-        //[HttpGet]
-        //public async Task<ActionResult<IEnumerable<PatientReadDto>>> GetAll()
-        //{
-        //    var patients = await _context.Patients
-        //        //.Select(p => new PatientReadDto
-        //        //{
-        //        //    Id = p.Id,
-        //        //    Name = p.Name,
-        //        //    DateOfBirth = p.DateOfBirth
-        //        //})
-        //        .ToListAsync();
-        
-        //    var patientResponse = _mapper.Map<List<Patient>?, List<PatientReadDto>>(patients);
-        //    return Ok(patientResponse);
-        //}
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<PatientReadDto>>> GetAll()
+        {
+            var patients = await _context.Patients
+                //.Select(p => new PatientReadDto
+                //{
+                //    Id = p.Id,
+                //    Name = p.Name,
+                //    DateOfBirth = p.DateOfBirth
+                //})
+                .ToListAsync();
 
-        //[HttpGet("{id}")]
-        //public async Task<ActionResult<PatientReadDto>> GetById(int id)
-        //{
-        //    var patient = await _context.Patients
-        //        //.Where(p => p.Id == id)
-        //        //.Select(p => new PatientReadDto
-        //        //{
-        //        //    Id = p.Id,
-        //        //    Name = p.Name,
-        //        //    DateOfBirth = p.DateOfBirth
-        //        //})
-        //        .FirstOrDefaultAsync(p => p.Id == id);
+            var patientResponse = _mapper.Map<List<Patient>?, List<PatientReadDto>>(patients);
+            return Ok(patientResponse);
+        }
 
-        //    if (patient == null)
-        //        return NotFound();
+        [HttpGet("{id}")]
+        public async Task<ActionResult<PatientReadDto>> GetById(int id)
+        {
+            var patient = await _context.Patients
+                //.Where(p => p.Id == id)
+                //.Select(p => new PatientReadDto
+                //{
+                //    Id = p.Id,
+                //    Name = p.Name,
+                //    DateOfBirth = p.DateOfBirth
+                //})
+                .FirstOrDefaultAsync(p => p.Id == id);
 
-        //    var patientResponse = _mapper.Map<Patient, PatientReadDto>(patient);
-        //    return Ok(patientResponse);
-        //}
+            if (patient == null)
+                return NotFound();
+
+            var patientResponse = _mapper.Map<Patient, PatientReadDto>(patient);
+            return Ok(patientResponse);
+        }
 
         #region Pagination and Search
         //[HttpGet("paged")]
@@ -150,13 +150,13 @@ namespace HealthCare_Project.Controllers
         #endregion
 
         #region Services DP
-        [HttpGet("{Service}")]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var result = await _service.GetByIdAsync(id);
+        //[HttpGet("{Service}")]
+        //public async Task<IActionResult> GetById(int id)
+        //{
+        //    var result = await _service.GetByIdAsync(id);
 
-            return (result.IsSuccess) ? Ok(result) : NotFound(result);
-        }
+        //    return (result.IsSuccess) ? Ok(result) : NotFound(result);
+        //}
 
         #endregion
 
