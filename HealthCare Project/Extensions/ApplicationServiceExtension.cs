@@ -1,6 +1,7 @@
 ﻿using HealthCare_Project.Data;
 using HealthCare_Project.Helper;
 using HealthCare_Project.Repositories;
+using HealthCare_Project.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Runtime.CompilerServices;
 
@@ -25,8 +26,10 @@ namespace HealthCare_Project.Extensions
                 cfg.AddProfile<AppointmentProfile>();
             });
 
-            #region Repository
+            #region Repository and Services
             services.AddScoped<IPatientRepository, PatientRepository>();
+            services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            services.AddScoped<IPatientService, PatientService>();
             #endregion
 
             return services;
