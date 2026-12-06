@@ -18,7 +18,7 @@ namespace HealthCare_Project.Extensions
 
             services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString("DefaultSqlConnection"))
-                   .AddInterceptors(new SoftDeleteInterceptor()));
+                   .AddInterceptors(new SoftDeleteInterceptor(), new CreatedAtInterceptor()));
 
             //Add AutoMapper
             services.AddAutoMapper(cfg =>

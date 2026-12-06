@@ -156,8 +156,6 @@ namespace HealthCare_Project.Controllers
             if (appointment == null)
                 return NotFound();
 
-            _context.Appointments.Remove(appointment);
-
             await _context.SaveChangesAsync();
 
             return NoContent();

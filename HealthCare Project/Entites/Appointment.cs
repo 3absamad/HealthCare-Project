@@ -1,14 +1,13 @@
-﻿using System.Numerics;
-
+﻿
 namespace HealthCare_Project.Entites
 {
-    public class Appointment 
+    public class Appointment
     {
         public int PatientId { get; set; }
 
         public int DoctorId { get; set; }
 
-        public DateTime AppointmentDate { get; set; }
+        public DateTime AppointmentDate { get; set; }     
 
         public Patient Patient { get; set; } = null!;
 
