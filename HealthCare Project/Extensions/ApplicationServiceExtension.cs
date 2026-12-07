@@ -1,9 +1,11 @@
 ﻿using HealthCare_Project.Data;
 using HealthCare_Project.Data.Interceptors;
+using HealthCare_Project.Entites;
 using HealthCare_Project.Helper;
 using HealthCare_Project.Middlewares;
 using HealthCare_Project.Repositories;
 using HealthCare_Project.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Runtime.CompilerServices;
 
@@ -39,6 +41,15 @@ namespace HealthCare_Project.Extensions
             services.AddTransient<RequestIdHeaderMiddleware>();
             #endregion
 
+            #region Session 6
+            services.AddDbContext<AuthenticationDbContext>(options =>
+                options.UseSqlServer(configuration.GetConnectionString("AuthenticationConnection")));
+
+            services.AddIdentity<ApplicationUser, IdentityRole>()
+                    .AddEntityFrameworkStores<AuthenticationDbContext>()
+                    .AddDefaultTokenProviders();
+            
+            #endregion
             return services;
         }
     }

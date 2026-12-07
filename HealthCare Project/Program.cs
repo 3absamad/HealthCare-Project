@@ -27,7 +27,7 @@ namespace HealthCare_Project
             app.UseMiddleware<ExceptionHandlingMiddleware>();
             app.UseMiddleware<RequestTimingMiddleware>();
             app.UseMiddleware<RequestIdHeaderMiddleware>();
-            app.UseMiddleware<RateLimitingMiddleware>();
+            //app.UseMiddleware<RateLimitingMiddleware>();
 
             // Automatic Migration
             using var scope = app.Services.CreateScope();
