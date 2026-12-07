@@ -2,6 +2,7 @@
 using HealthCare_Project.Data;
 using HealthCare_Project.Extensions;
 using HealthCare_Project.Helper;
+using HealthCare_Project.Middlewares;
 using Microsoft.EntityFrameworkCore;
 
 namespace HealthCare_Project
@@ -22,6 +23,11 @@ namespace HealthCare_Project
 
 
             var app = builder.Build();
+
+            app.UseMiddleware<ExceptionHandlingMiddleware>();
+            app.UseMiddleware<RequestTimingMiddleware>();
+            app.UseMiddleware<RequestIdHeaderMiddleware>();
+            app.UseMiddleware<RateLimitingMiddleware>();
 
             // Automatic Migration
             using var scope = app.Services.CreateScope();
